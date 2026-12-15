@@ -60,11 +60,11 @@ Building this was a practical way to test graph ideas and see how well the data 
 
 ## Files behind the demo
 
-The [project repository](https://github.com/gcwillis14-coder/transitflow) is private. These paths identify the source and published data for readers with access:
+These paths identify the source and published data for readers with repository access:
 
 - `web/generate_24h_gtfs.py` prepares the browser dataset.
 - `web/data/beijing_bundle.json` holds geometry, simulated trips and network indicators.
 - `web/js/app.js` contains the simulation interface.
 - `web/js/analytics.js` displays the network analysis.
 
-[Explore TransitFlow](https://transitflow-2s4.pages.dev/analytics) · [Back to articles](index.html)
+[Explore TransitFlow](https://transitflow.geowillis.co.uk/analytics) · [Back to articles](index.html)

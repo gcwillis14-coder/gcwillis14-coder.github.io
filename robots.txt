@@ -1,0 +1,4 @@
+User-agent: *
+Disallow:
+
+Sitemap: https://geowillis.co.uk/sitemap.xml
