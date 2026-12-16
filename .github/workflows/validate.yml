@@ -41,8 +41,13 @@ jobs:
           from xml.etree import ElementTree
 
           broken, insecure, legacy = [], [], []
+          RETIRED_HOSTS = {
+              "giggity.gcwillis14.workers.dev",
+              "transitflow-2s4.pages.dev",
+              "gcwillis14-coder.github.io",
+          }
           retired = re.compile(
-              r"(?<![\w./-])(?:giggity\.gcwillis14\.workers\.dev|"
+              r"(?:https?://|(?<![\w./-]))(giggity\.gcwillis14\.workers\.dev|"
               r"transitflow-2s4\.pages\.dev|gcwillis14-coder\.github\.io)(?![\w.-])",
               re.IGNORECASE,
           )
@@ -55,6 +60,12 @@ jobs:
               if not os.path.isfile(target):
                   broken.append((filepath, tag, path, target))
 
+          def check_retired_url(filepath, source, val):
+              parsed = urlparse(val.strip())
+              if parsed.hostname and parsed.hostname.lower() in RETIRED_HOSTS:
+                  legacy.append((filepath, source, parsed.hostname.lower()))
+              return parsed
+
           class Checker(HTMLParser):
               def __init__(self, filepath):
                   super().__init__()
@@ -63,15 +74,19 @@ jobs:
               def handle_starttag(self, tag, attrs):
                   d = dict(attrs)
                   for attr in ("href", "src"):
-                      val = d.get(attr)
-                      if not val or val.startswith(("mailto:", "tel:", "javascript:", "data:", "#")):
+                      val = (d.get(attr) or "").strip()
+                      if not val or val.lower().startswith(("mailto:", "tel:", "javascript:", "data:", "#")):
                           continue
-                      parsed = urlparse(val)
+                      parsed = check_retired_url(self.filepath, f"{tag}[{attr}]", val)
                       if parsed.scheme in ("http", "https"):
                           if tag in ("script", "link", "img", "iframe") and parsed.scheme == "http":
                               insecure.append((self.filepath, tag, val))
-                      elif not parsed.scheme and parsed.path:
+                      elif not parsed.scheme and not parsed.netloc and parsed.path:
                           check_local(self.filepath, tag, parsed.path)
+                  if tag == "meta":
+                      content = (d.get("content") or "").strip()
+                      if content.lower().startswith(("http://", "https://", "//")):
+                          check_retired_url(self.filepath, "meta[content]", content)
 
           for root, dirs, files in os.walk("."):
               dirs[:] = [d for d in dirs if not d.startswith(".") and d != "node_modules"]
